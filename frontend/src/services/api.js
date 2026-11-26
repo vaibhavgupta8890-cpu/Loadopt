@@ -2,7 +2,16 @@
  * Central API Client for LoadOpt Backend Services
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim();
+  if (!raw) {
+    return '/api';
+  }
+  const trimmed = raw.replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export const getStoredToken = () => localStorage.getItem('loadopt_token');
 export const setStoredToken = (token) => localStorage.setItem('loadopt_token', token);

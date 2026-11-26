@@ -19,7 +19,7 @@ class Truck(Base):
     max_weight_kg = Column(Float, nullable=False)
     max_volume_m3 = Column(Float, nullable=False)
     status = Column(String(30), nullable=False, default=TruckStatus.AVAILABLE.value)
-    starting_location = Column(String(150), nullable=False, default="Central Logistics Depot, Delhi")
+    starting_location = Column(String(150), nullable=False, default="Delhi Depot")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     __table_args__ = (

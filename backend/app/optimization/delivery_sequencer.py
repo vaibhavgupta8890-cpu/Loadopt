@@ -5,6 +5,7 @@ from app.schemas.optimization import DeliveryStopDetail
 # Preset reference coordinates for realistic logistics destinations (North India corridor)
 DEFAULT_COORDINATES = {
     "central logistics depot, delhi": (28.6139, 77.2090),
+    "delhi depot": (28.6139, 77.2090),
     "delhi": (28.6139, 77.2090),
     "delhi hub": (28.6500, 77.2300),
     "gurgaon": (28.4595, 77.0266),

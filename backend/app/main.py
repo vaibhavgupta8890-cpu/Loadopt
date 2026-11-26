@@ -3,8 +3,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import init_db, SessionLocal
-from app.models.user import User, UserRole
-from app.security import hash_password
+from app.models.truck import Truck
+from app.models.package import Package
+from app.seed import seed_demo_dataset
 from app.api import (
     auth_router,
     trucks_router,
@@ -17,26 +18,22 @@ from app.api import (
     tracking_router,
 )
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize DB schemas and SQL Views
+    # Initialize DB schemas and SQL Views across SQLite, PostgreSQL, or SQL Server
     init_db()
 
-    # Bootstrap default admin user if none exists
+    # Bootstrap configured accounts and initial fleet/cargo when database is empty
     db = SessionLocal()
     try:
-        admin_user = db.query(User).filter(User.email == "admin@loadopt.io").first()
-        if not admin_user:
-            default_admin = User(
-                name="System Administrator",
-                email="admin@loadopt.io",
-                password_hash=hash_password("Admin@123"),
-                role=UserRole.ADMIN.value,
-                is_active=True
-            )
-            db.add(default_admin)
-            db.commit()
-            print("Notice: Initialized default administrator: admin@loadopt.io / Admin@123")
+        is_empty_fleet = db.query(Truck).count() == 0 and db.query(Package).count() == 0
+        seed_demo_dataset(
+            db,
+            reset=False,
+            seed_fleet_and_cargo=settings.AUTO_SEED_DEMO and is_empty_fleet,
+            run_initial_optimization=settings.AUTO_SEED_DEMO and is_empty_fleet,
+        )
     except Exception as e:
         print(f"Notice during bootstrap: {e}")
     finally:
@@ -44,21 +41,25 @@ async def lifespan(app: FastAPI):
 
     yield
 
+
 app = FastAPI(
     title="LoadOpt API",
     description="Smart Truck Loading and Delivery Optimization System - REST API",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
-# CORS Middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS if settings.CORS_ORIGINS else ["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS Middleware (never combine wildcard origins with allow_credentials=True)
+cors_kwargs = {
+    "allow_origins": settings.CORS_ORIGINS,
+    "allow_credentials": settings.CORS_ORIGINS != ["*"],
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if settings.CORS_ORIGIN_REGEX:
+    cors_kwargs["allow_origin_regex"] = settings.CORS_ORIGIN_REGEX
+
+app.add_middleware(CORSMiddleware, **cors_kwargs)
 
 # Register API Routers
 app.include_router(auth_router)
@@ -71,6 +72,7 @@ app.include_router(reports_router)
 app.include_router(users_router)
 app.include_router(tracking_router)
 
+
 @app.get("/")
 def root():
     return {
@@ -78,8 +80,9 @@ def root():
         "status": "online",
         "version": "1.0.0",
         "docs": "/docs",
-        "environment": settings.ENVIRONMENT
+        "environment": settings.ENVIRONMENT,
     }
+
 
 @app.get("/api/health")
 def health_check():

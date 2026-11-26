@@ -1,25 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Package,
-  Plus,
   Search,
-  Filter,
   Edit2,
   Trash2,
-  MapPin,
-  Scale,
-  Box,
-  Clock,
-  AlertCircle,
   RefreshCw,
-  Info,
   LayoutGrid,
   List,
-  CheckCircle2,
-  Layers,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Modal } from '../components/common/Modal';
 import { Toast } from '../components/common/Toast';
 
@@ -52,14 +42,15 @@ export const PackageManagement = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const { canModify } = useAuth();
+  const { t, translateStatus, translatePriority } = useLanguage();
 
   const DESTINATION_PRESETS = [
-    { name: 'Delhi Hub', lat: 28.6500, lon: 77.2300 },
-    { name: 'Gurgaon Sector 18', lat: 28.4900, lon: 77.0700 },
-    { name: 'Noida Phase 2', lat: 28.5200, lon: 77.4100 },
-    { name: 'Jaipur Industrial', lat: 26.9300, lon: 75.8200 },
-    { name: 'Agra Logistics Park', lat: 27.2000, lon: 78.0200 },
-    { name: 'Chandigarh Depot', lat: 30.7400, lon: 76.7900 },
+    { name: 'Delhi', lat: 28.6139, lon: 77.2090 },
+    { name: 'Gurgaon', lat: 28.4595, lon: 77.0266 },
+    { name: 'Noida', lat: 28.5355, lon: 77.3910 },
+    { name: 'Jaipur', lat: 26.9124, lon: 75.7873 },
+    { name: 'Agra', lat: 27.1767, lon: 78.0081 },
+    { name: 'Chandigarh', lat: 30.7333, lon: 76.7794 },
   ];
 
   const fetchPackages = async () => {
@@ -153,19 +144,19 @@ export const PackageManagement = () => {
     const height = parseFloat(formData.height_cm);
 
     if (!formData.description.trim()) {
-      setFormError('Package description is required.');
+      setFormError(t('packages.validation.descReq'));
       return;
     }
     if (isNaN(weight) || weight <= 0) {
-      setFormError('Weight must be a positive number.');
+      setFormError(t('packages.validation.weightPos'));
       return;
     }
     if (isNaN(length) || length <= 0 || isNaN(width) || width <= 0 || isNaN(height) || height <= 0) {
-      setFormError('Dimensions (Length, Width, Height) must all be positive numbers in cm.');
+      setFormError(t('packages.validation.dimsPos'));
       return;
     }
     if (!formData.destination.trim()) {
-      setFormError('Destination is required.');
+      setFormError(t('packages.validation.destReq'));
       return;
     }
 
@@ -186,10 +177,10 @@ export const PackageManagement = () => {
 
       if (editingPackage) {
         await api.updatePackage(editingPackage.package_id, payload);
-        setSuccess(`Package #${editingPackage.package_id} updated successfully.`);
+        setSuccess(t('packages.updated', { id: editingPackage.package_id }));
       } else {
         await api.createPackage(payload);
-        setSuccess('New package created successfully.');
+        setSuccess(t('packages.created'));
       }
       setIsModalOpen(false);
       fetchPackages();
@@ -201,12 +192,12 @@ export const PackageManagement = () => {
   };
 
   const handleDeletePackage = async (pkg) => {
-    if (!window.confirm(`Are you sure you want to delete package #${pkg.package_id}?`)) {
+    if (!window.confirm(t('packages.confirmDelete', { id: pkg.package_id }))) {
       return;
     }
     try {
       await api.deletePackage(pkg.package_id);
-      setSuccess(`Package #${pkg.package_id} deleted successfully.`);
+      setSuccess(t('packages.deleted', { id: pkg.package_id }));
       fetchPackages();
     } catch (err) {
       setError(err.message || 'Failed to delete package.');
@@ -218,26 +209,16 @@ export const PackageManagement = () => {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
-              <Package className="w-5 h-5" />
-            </span>
-            <div>
-              <h2 className="text-xl font-black text-slate-900 tracking-tight">Package & Freight Inventory</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Register consignments, dimensions (L×W×H), physical weight, priority tiers, and destination waypoints.
-              </p>
-            </div>
-          </div>
+          <h2 className="text-xl font-black text-slate-900 tracking-tight">{t('packages.title')}</h2>
+          <p className="text-xs text-slate-500 mt-0.5">{t('packages.subtitle')}</p>
         </div>
 
         {canModify && (
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition cursor-pointer shrink-0"
+            className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add Package</span>
+            {t('packages.addPackage')}
           </button>
         )}
       </div>
@@ -250,13 +231,13 @@ export const PackageManagement = () => {
       <div className="flex flex-col md:flex-row items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
         {/* Search */}
         <form onSubmit={handleSearchSubmit} className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search description or destination (e.g. Medical, Jaipur, Noida)..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
+            placeholder={t('packages.searchPlaceholder')}
+            className="w-full ps-10 pe-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
           />
         </form>
 
@@ -269,7 +250,7 @@ export const PackageManagement = () => {
                 priorityFilter === '' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              All
+              {t('packages.all')}
             </button>
             <button
               onClick={() => setPriorityFilter('HIGH')}
@@ -277,7 +258,7 @@ export const PackageManagement = () => {
                 priorityFilter === 'HIGH' ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              High
+              {t('packages.high')}
             </button>
             <button
               onClick={() => setPriorityFilter('MEDIUM')}
@@ -285,7 +266,7 @@ export const PackageManagement = () => {
                 priorityFilter === 'MEDIUM' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              Medium
+              {t('packages.medium')}
             </button>
             <button
               onClick={() => setPriorityFilter('LOW')}
@@ -293,23 +274,22 @@ export const PackageManagement = () => {
                 priorityFilter === 'LOW' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              Low
+              {t('packages.low')}
             </button>
           </div>
 
           {/* Status Dropdown */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-xl text-xs text-slate-600 bg-slate-50 shrink-0">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+          <div className="px-3 py-1.5 border border-slate-200 rounded-xl text-xs text-slate-600 bg-slate-50 shrink-0">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-transparent focus:outline-none cursor-pointer font-semibold"
             >
-              <option value="">All Statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="ASSIGNED">Assigned</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="DELIVERED">Delivered</option>
+              <option value="">{t('packages.allStatuses')}</option>
+              <option value="PENDING">{t('packages.pending')}</option>
+              <option value="ASSIGNED">{t('packages.assigned')}</option>
+              <option value="IN_TRANSIT">{t('packages.inTransit')}</option>
+              <option value="DELIVERED">{t('packages.delivered')}</option>
             </select>
           </div>
 
@@ -320,7 +300,7 @@ export const PackageManagement = () => {
               className={`p-1.5 rounded-lg transition cursor-pointer ${
                 viewMode === 'grid' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-400 hover:text-slate-700'
               }`}
-              title="Grid Cards View"
+              title={t('trucks.gridView')}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
@@ -329,7 +309,7 @@ export const PackageManagement = () => {
               className={`p-1.5 rounded-lg transition cursor-pointer ${
                 viewMode === 'table' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-400 hover:text-slate-700'
               }`}
-              title="Table List View"
+              title={t('trucks.tableView')}
             >
               <List className="w-4 h-4" />
             </button>
@@ -338,7 +318,7 @@ export const PackageManagement = () => {
           <button
             onClick={fetchPackages}
             className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition cursor-pointer shrink-0"
-            title="Refresh"
+            title={t('common.refresh')}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -349,11 +329,11 @@ export const PackageManagement = () => {
       {loading ? (
         <div className="p-12 flex flex-col items-center justify-center gap-2 text-slate-500 bg-white rounded-2xl border border-slate-200">
           <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
-          <span className="text-xs font-semibold">Fetching freight inventory records...</span>
+          <span className="text-xs font-semibold">{t('packages.loading')}</span>
         </div>
       ) : packages.length === 0 ? (
         <div className="p-12 text-center text-slate-400 text-xs bg-white rounded-2xl border border-slate-200">
-          No cargo packages found matching current criteria.
+          {t('packages.empty')}
         </div>
       ) : viewMode === 'grid' ? (
         /* GRID CARDS VIEW */
@@ -377,7 +357,7 @@ export const PackageManagement = () => {
                           : 'bg-blue-50 text-blue-700 border-blue-200'
                       }`}
                     >
-                      {p.priority}
+                      {translatePriority(p.priority)}
                     </span>
                   </div>
 
@@ -390,7 +370,7 @@ export const PackageManagement = () => {
                         : 'bg-purple-50 text-purple-700'
                     }`}
                   >
-                    {p.status}
+                    {translateStatus(p.status)}
                   </span>
                 </div>
 
@@ -400,48 +380,45 @@ export const PackageManagement = () => {
                 </h4>
 
                 {/* Cargo Specs */}
-                <div className="grid grid-cols-2 gap-2 mt-2.5 bg-slate-50 p-2.5 rounded-xl text-xs border border-slate-100">
-                  <div className="flex items-center gap-1.5 text-slate-700 font-mono">
-                    <Scale className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span>{p.weight_kg.toLocaleString()} kg</span>
+                <div className="grid grid-cols-2 gap-2 mt-2.5 bg-slate-50 p-2.5 rounded-xl text-xs border border-slate-100" dir="ltr">
+                  <div className="text-slate-700 font-mono">
+                    {p.weight_kg.toLocaleString()} kg
                   </div>
-                  <div className="flex items-center gap-1.5 text-slate-700 font-mono">
-                    <Box className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>{p.volume_m3.toFixed(3)} m³</span>
+                  <div className="text-slate-700 font-mono">
+                    {p.volume_m3.toFixed(3)} m³
                   </div>
                 </div>
 
                 {/* Dimensions */}
                 <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2 px-1">
-                  <span>Size (L×W×H):</span>
-                  <span className="font-mono text-slate-700 font-medium">
+                  <span>{t('packages.sizeLabel')}</span>
+                  <span className="font-mono text-slate-700 font-medium" dir="ltr">
                     {p.length_cm} × {p.width_cm} × {p.height_cm} cm
                   </span>
                 </div>
 
                 {/* Destination */}
-                <div className="flex items-center gap-1 text-[11px] text-slate-600 mt-1.5 px-1">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="font-semibold truncate">{p.destination}</span>
+                <div className="text-[11px] text-slate-600 mt-1.5 px-1 truncate font-semibold">
+                  {t('packages.destinationLabel')} {p.destination}
                 </div>
               </div>
 
               {/* Actions */}
               {canModify && (
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
                   <button
                     onClick={() => openEditModal(p)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-slate-700 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 rounded-lg text-xs font-semibold transition cursor-pointer"
+                    className="p-1.5 text-slate-500 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 rounded-lg transition cursor-pointer"
+                    title={t('common.edit')}
                   >
-                    <Edit2 className="w-3 h-3" />
-                    <span>Edit</span>
+                    <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleDeletePackage(p)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg text-xs font-semibold transition cursor-pointer"
+                    className="p-1.5 text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer"
+                    title={t('common.delete')}
                   >
-                    <Trash2 className="w-3 h-3" />
-                    <span>Delete</span>
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
@@ -452,18 +429,18 @@ export const PackageManagement = () => {
         /* TABLE VIEW */
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold">
                 <tr>
-                  <th className="py-3.5 px-4">ID</th>
-                  <th className="py-3.5 px-4">Description</th>
-                  <th className="py-3.5 px-4">Weight</th>
-                  <th className="py-3.5 px-4">Dimensions (L×W×H)</th>
-                  <th className="py-3.5 px-4">Volume</th>
-                  <th className="py-3.5 px-4">Destination</th>
-                  <th className="py-3.5 px-4">Priority</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  {canModify && <th className="py-3.5 px-4 text-right">Actions</th>}
+                  <th className="py-3.5 px-4">{t('packages.cols.id')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.desc')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.weight')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.dimensions')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.volume')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.destination')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.priority')}</th>
+                  <th className="py-3.5 px-4">{t('packages.cols.status')}</th>
+                  {canModify && <th className="py-3.5 px-4 text-end">{t('packages.cols.actions')}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
@@ -473,26 +450,17 @@ export const PackageManagement = () => {
                     <td className="py-3.5 px-4 text-slate-800 font-semibold max-w-[220px] truncate" title={p.description}>
                       {p.description}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700">
-                      <div className="flex items-center gap-1">
-                        <Scale className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{p.weight_kg.toLocaleString()} kg</span>
-                      </div>
+                    <td className="py-3.5 px-4 text-slate-700" dir="ltr">
+                      {p.weight_kg.toLocaleString()} kg
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600 font-mono text-[11px]">
+                    <td className="py-3.5 px-4 text-slate-600 font-mono text-[11px]" dir="ltr">
                       {p.length_cm} × {p.width_cm} × {p.height_cm} cm
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-semibold">
-                      <div className="flex items-center gap-1">
-                        <Box className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{p.volume_m3.toFixed(3)} m³</span>
-                      </div>
+                    <td className="py-3.5 px-4 text-slate-700 font-semibold" dir="ltr">
+                      {p.volume_m3.toFixed(3)} m³
                     </td>
                     <td className="py-3.5 px-4 text-slate-700">
-                      <div className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{p.destination}</span>
-                      </div>
+                      {p.destination}
                     </td>
                     <td className="py-3.5 px-4">
                       <span
@@ -504,7 +472,7 @@ export const PackageManagement = () => {
                             : 'bg-blue-50 text-blue-700 border border-blue-200'
                         }`}
                       >
-                        {p.priority}
+                        {translatePriority(p.priority)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
@@ -519,23 +487,23 @@ export const PackageManagement = () => {
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}
                       >
-                        {p.status}
+                        {translateStatus(p.status)}
                       </span>
                     </td>
                     {canModify && (
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-end">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => openEditModal(p)}
                             className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                            title="Edit Package"
+                            title={t('common.edit')}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeletePackage(p)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
-                            title="Delete Package"
+                            title={t('common.delete')}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -554,7 +522,11 @@ export const PackageManagement = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingPackage ? `Edit Package #${editingPackage.package_id}` : 'Register New Cargo Package'}
+        title={
+          editingPackage
+            ? t('packages.modal.editTitle', { id: editingPackage.package_id })
+            : t('packages.modal.createTitle')
+        }
       >
         <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
           {formError && (
@@ -564,12 +536,12 @@ export const PackageManagement = () => {
           )}
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Package Description *</label>
+            <label className="block font-semibold text-slate-700 mb-1">{t('packages.modal.descLabel')}</label>
             <input
               type="text"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="e.g. Critical Medical Equipment, Oxygen Concentrators"
+              placeholder={t('packages.modal.descPlaceholder')}
               required
               className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
             />
@@ -577,29 +549,30 @@ export const PackageManagement = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Gross Weight (kg) *</label>
+              <label className="block font-semibold text-slate-700 mb-1">{t('packages.modal.weightLabel')}</label>
               <input
                 type="number"
                 step="0.1"
                 min="0.1"
                 value={formData.weight_kg}
                 onChange={(e) => setFormData({ ...formData, weight_kg: e.target.value })}
-                placeholder="e.g. 150"
+                placeholder={t('packages.modal.weightPlaceholder')}
                 required
+                dir="ltr"
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Priority Classification</label>
+              <label className="block font-semibold text-slate-700 mb-1">{t('packages.modal.priorityLabel')}</label>
               <select
                 value={formData.priority}
                 onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-semibold cursor-pointer"
               >
-                <option value="HIGH">High (Urgent / Medical)</option>
-                <option value="MEDIUM">Medium (Standard Business)</option>
-                <option value="LOW">Low (Bulk / Non-urgent)</option>
+                <option value="HIGH">{t('packages.modal.prioHigh')}</option>
+                <option value="MEDIUM">{t('packages.modal.prioMedium')}</option>
+                <option value="LOW">{t('packages.modal.prioLow')}</option>
               </select>
             </div>
           </div>
@@ -607,48 +580,51 @@ export const PackageManagement = () => {
           {/* Dimensions 3D */}
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">Physical Dimensions (cm)</span>
+              <span className="font-bold text-slate-800">{t('packages.modal.dimsTitle')}</span>
               <span className="text-[11px] text-blue-600 font-mono font-semibold">
-                Auto-calculated Volume: {calculatedVolumeM3()} m³
+                {t('packages.modal.autoVolume', { vol: calculatedVolumeM3() })}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[11px] text-slate-500 mb-0.5">Length (cm)</label>
+                <label className="block text-[11px] text-slate-500 mb-0.5">{t('packages.modal.length')}</label>
                 <input
                   type="number"
                   step="0.1"
                   min="1"
                   value={formData.length_cm}
                   onChange={(e) => setFormData({ ...formData, length_cm: e.target.value })}
-                  placeholder="e.g. 60"
+                  placeholder="100"
                   required
+                  dir="ltr"
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 mb-0.5">Width (cm)</label>
+                <label className="block text-[11px] text-slate-500 mb-0.5">{t('packages.modal.width')}</label>
                 <input
                   type="number"
                   step="0.1"
                   min="1"
                   value={formData.width_cm}
                   onChange={(e) => setFormData({ ...formData, width_cm: e.target.value })}
-                  placeholder="e.g. 40"
+                  placeholder="100"
                   required
+                  dir="ltr"
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 mb-0.5">Height (cm)</label>
+                <label className="block text-[11px] text-slate-500 mb-0.5">{t('packages.modal.height')}</label>
                 <input
                   type="number"
                   step="0.1"
                   min="1"
                   value={formData.height_cm}
                   onChange={(e) => setFormData({ ...formData, height_cm: e.target.value })}
-                  placeholder="e.g. 30"
+                  placeholder="100"
                   required
+                  dir="ltr"
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono text-xs"
                 />
               </div>
@@ -657,17 +633,17 @@ export const PackageManagement = () => {
 
           {/* Destination with Quick Presets */}
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Destination *</label>
+            <label className="block font-semibold text-slate-700 mb-1">{t('packages.modal.destLabel')}</label>
             <input
               type="text"
               value={formData.destination}
               onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-              placeholder="e.g. Gurgaon Sector 18"
+              placeholder={t('packages.modal.destPlaceholder')}
               required
               className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
             />
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className="text-[10px] text-slate-400 self-center">Presets:</span>
+              <span className="text-[10px] text-slate-400 self-center">{t('packages.modal.presets')}</span>
               {DESTINATION_PRESETS.map((dp) => (
                 <button
                   type="button"
@@ -687,14 +663,18 @@ export const PackageManagement = () => {
               onClick={() => setIsModalOpen(false)}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : editingPackage ? 'Update Package' : 'Register Package'}
+              {submitting
+                ? t('common.saving')
+                : editingPackage
+                ? t('packages.modal.updateBtn')
+                : t('packages.modal.createBtn')}
             </button>
           </div>
         </form>

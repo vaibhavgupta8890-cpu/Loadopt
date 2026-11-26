@@ -234,7 +234,7 @@ def apply_simulation_plan(db: Session, request: ApplySimulationPlanRequest, user
                 route = Route(
                     truck_id=t_res.truck_id,
                     optimization_run_id=new_run.optimization_run_id,
-                    source="Central Logistics Depot, Delhi",
+                    source="Delhi Depot",
                     destination_sequence=stops_json,
                     total_distance_km=t_res.total_route_distance_km,
                     estimated_travel_time_hours=round(t_res.total_route_distance_km / 50.0 + len(t_res.delivery_stops) * 0.5, 2)

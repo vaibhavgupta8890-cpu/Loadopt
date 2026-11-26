@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Truck, Eye, ArrowRight, Lock, Mail, Navigation, Sparkles } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Toast } from '../components/common/Toast';
 import { Logo } from '../components/common/Logo';
 
@@ -11,6 +12,7 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
+  const { language, setLanguage, languages, t } = useLanguage();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -21,11 +23,35 @@ export const Login = () => {
       await login(email, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Failed to authenticate. Please check credentials.');
+      setError(err.message || t('login.authErrorFallback'));
     } finally {
       setLoading(false);
     }
   };
+
+  const demoAccounts = [
+    {
+      key: 'admin',
+      email: import.meta.env.VITE_DEMO_ADMIN_EMAIL || 'admin@loadopt.io',
+      password: import.meta.env.VITE_DEMO_ADMIN_PASSWORD || '',
+      cardClass: 'border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900',
+      subClass: 'text-purple-700/80',
+    },
+    {
+      key: 'manager',
+      email: import.meta.env.VITE_DEMO_MANAGER_EMAIL || 'manager@loadopt.io',
+      password: import.meta.env.VITE_DEMO_MANAGER_PASSWORD || '',
+      cardClass: 'border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-900',
+      subClass: 'text-blue-700/80',
+    },
+    {
+      key: 'viewer',
+      email: import.meta.env.VITE_DEMO_VIEWER_EMAIL || 'viewer@loadopt.io',
+      password: import.meta.env.VITE_DEMO_VIEWER_PASSWORD || '',
+      cardClass: 'border-slate-200 bg-slate-100/70 hover:bg-slate-200 text-slate-800',
+      subClass: 'text-slate-600',
+    },
+  ];
 
   const handleQuickFill = (demoEmail, demoPassword) => {
     setEmail(demoEmail);
@@ -66,16 +92,41 @@ export const Login = () => {
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
         {/* Brand Logo */}
         <div className="flex flex-col items-center justify-center text-center mb-6">
-          <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80 shadow-2xl backdrop-blur-md">
+          <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80 shadow-2xl backdrop-blur-md" dir="ltr">
             <Logo size="lg" variant="dark" showTagline={false} />
           </div>
           <p className="mt-3 text-center text-xs font-bold tracking-widest text-blue-400 uppercase">
-            Smart Truck Loading & Delivery Optimization System
+            {t('login.subtitle')}
           </p>
         </div>
 
         {/* Card Box */}
-        <div className="bg-white/95 backdrop-blur-xl py-8 px-6 sm:px-10 shadow-2xl shadow-blue-950/50 rounded-3xl border border-white/40">
+        <div className="bg-white/95 backdrop-blur-xl py-7 px-6 sm:px-10 shadow-2xl shadow-blue-950/50 rounded-3xl border border-white/40">
+          {/* Language Selector Bar */}
+          <div className="mb-5 pb-4 border-b border-slate-100">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                {t('login.language')}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              {languages.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => setLanguage(lang.code)}
+                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    language === lang.code
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white/80'
+                  }`}
+                >
+                  {lang.nativeLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {error && (
             <div className="mb-5">
               <Toast type="error" message={error} onClose={() => setError('')} />
@@ -85,9 +136,9 @@ export const Login = () => {
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Email Address
+                {t('login.emailLabel')}
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-xs" dir="ltr">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
@@ -104,9 +155,9 @@ export const Login = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Password
+                {t('login.passwordLabel')}
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-xs" dir="ltr">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>
@@ -125,10 +176,9 @@ export const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl shadow-lg shadow-blue-600/30 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-all cursor-pointer"
+                className="w-full flex justify-center items-center py-3 px-4 rounded-xl shadow-lg shadow-blue-600/30 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-all cursor-pointer"
               >
-                {loading ? 'Authenticating...' : 'Sign In to Workspace'}
-                {!loading && <ArrowRight className="w-4 h-4" />}
+                {loading ? t('login.authenticating') : t('login.signIn')}
               </button>
             </div>
           </form>
@@ -136,44 +186,26 @@ export const Login = () => {
           {/* Quick-Fill Demonstration Credentials */}
           <div className="mt-6 pt-5 border-t border-slate-100">
             <p className="text-[11px] font-bold text-slate-500 text-center uppercase tracking-wider mb-2.5">
-              One-Click Evaluator Demo Accounts
+              {t('login.demoAccounts')}
             </p>
             <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin@loadopt.io', 'Admin@123')}
-                className="flex flex-col items-center justify-center p-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 transition-colors text-center cursor-pointer shadow-xs"
-              >
-                <ShieldCheck className="w-4 h-4 text-purple-600 mb-0.5" />
-                <span className="text-xs font-black">Admin</span>
-                <span className="text-[9px] text-purple-700/80">Full Control</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickFill('manager@loadopt.io', 'Manager@123')}
-                className="flex flex-col items-center justify-center p-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-900 transition-colors text-center cursor-pointer shadow-xs"
-              >
-                <Truck className="w-4 h-4 text-blue-600 mb-0.5" />
-                <span className="text-xs font-black">Manager</span>
-                <span className="text-[9px] text-blue-700/80">Operations</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickFill('viewer@loadopt.io', 'Viewer@123')}
-                className="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-200 bg-slate-100/70 hover:bg-slate-200 text-slate-800 transition-colors text-center cursor-pointer shadow-xs"
-              >
-                <Eye className="w-4 h-4 text-slate-600 mb-0.5" />
-                <span className="text-xs font-black">Viewer</span>
-                <span className="text-[9px] text-slate-600">Track Portal</span>
-              </button>
+              {demoAccounts.map((acc) => (
+                <button
+                  key={acc.key}
+                  type="button"
+                  onClick={() => handleQuickFill(acc.email, acc.password)}
+                  className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-colors text-center cursor-pointer shadow-xs ${acc.cardClass}`}
+                >
+                  <span className="text-xs font-black">{t(`login.roles.${acc.key}`)}</span>
+                  <span className={`text-[9px] mt-0.5 ${acc.subClass}`}>{t(`login.roles.${acc.key}Sub`)}</span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
         <div className="mt-4 text-center text-xs text-slate-400 font-mono">
-          LoadOpt System Design Evaluation Demo &bull; DP-900 Ready
+          {t('login.footer')}
         </div>
       </div>
     </div>

@@ -139,7 +139,7 @@ def _build_truck_tracking_response(truck: Truck, db: Session):
 
 @router.get("/lookup")
 def track_shipment_or_truck(
-    query: str = Query(..., min_length=1, description="Package ID (e.g. 1 or #1) or Truck Number (e.g. TRK-101)"),
+    query: str = Query(..., min_length=1, description="Package ID (e.g. 1 or #1) or Truck Number (e.g. TRK-1)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

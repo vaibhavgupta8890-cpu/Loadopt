@@ -4,19 +4,21 @@ import { Sidebar } from '../components/common/Sidebar';
 import { Navbar } from '../components/common/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { RefreshCw } from 'lucide-react';
 
 export const MainLayout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { user, loading } = useAuth();
   const { themeClass } = useTheme();
+  const { t } = useLanguage();
 
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
         <RefreshCw className="w-8 h-8 text-blue-600 animate-spin" />
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          Initializing LoadOpt Workspace...
+          {t('layout.initializing')}
         </p>
       </div>
     );

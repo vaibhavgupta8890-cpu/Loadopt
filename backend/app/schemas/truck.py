@@ -4,11 +4,11 @@ from pydantic import BaseModel, Field, ConfigDict
 
 class TruckBase(BaseModel):
     truck_number: str = Field(..., min_length=2, max_length=50, description="Unique registration number or code")
-    truck_model: str = Field(..., min_length=2, max_length=100, description="Make and model of the truck")
+    truck_model: str = Field(..., min_length=2, max_length=100, description="Simple name or model of the truck")
     max_weight_kg: float = Field(..., gt=0, description="Maximum gross payload weight capacity in kg")
     max_volume_m3: float = Field(..., gt=0, description="Maximum internal cargo volume in cubic meters")
     status: str = Field("AVAILABLE", pattern="^(AVAILABLE|IN_TRANSIT|MAINTENANCE|OUT_OF_SERVICE)$")
-    starting_location: str = Field("Central Logistics Depot, Delhi", min_length=2, max_length=150)
+    starting_location: str = Field("Delhi Depot", min_length=2, max_length=150)
 
 class TruckCreate(TruckBase):
     pass
