@@ -21,7 +21,7 @@ if os.getenv("ENVIRONMENT", "development").strip().lower() != "production":
 
 
 def normalize_database_url(raw_url: str) -> str:
-    """Normalize local SQLite and cloud PostgreSQL URLs for SQLAlchemy 2.0."""
+    """Normalize local SQLite, Vercel /tmp SQLite, and cloud PostgreSQL URLs for SQLAlchemy 2.0."""
     url = raw_url.strip()
     if url.startswith("postgres://"):
         return "postgresql+psycopg://" + url[len("postgres://"):]
@@ -29,6 +29,8 @@ def normalize_database_url(raw_url: str) -> str:
         return "postgresql+psycopg://" + url[len("postgresql://"):]
     if url.startswith("sqlite:///./"):
         sqlite_file = url[len("sqlite:///./"):]
+        if os.getenv("VERCEL"):
+            return f"sqlite:////tmp/{Path(sqlite_file).name}"
         return f"sqlite:///{(root_dir / sqlite_file).as_posix()}"
     return url
 
@@ -57,7 +59,10 @@ def _resolve_cors_origins(environment: str) -> list[str]:
 
 class Settings:
     PROJECT_NAME: str = os.getenv("APP_NAME", "LoadOpt — Smart Truck Loading and Delivery Optimization")
-    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").strip()
+    ENVIRONMENT: str = os.getenv(
+        "ENVIRONMENT",
+        "production" if os.getenv("VERCEL") else "development",
+    ).strip()
     DEBUG: bool = os.getenv(
         "DEBUG",
         "False" if os.getenv("ENVIRONMENT", "development").strip().lower() == "production" else "True",
