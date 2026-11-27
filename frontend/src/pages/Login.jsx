@@ -204,9 +204,7 @@ export const Login = () => {
           </div>
         </div>
 
-        <div className="mt-4 text-center text-xs text-slate-400 font-mono">
-          {t('login.footer')}
-        </div>
+
       </div>
     </div>
   );
