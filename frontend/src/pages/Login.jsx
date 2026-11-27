@@ -12,7 +12,7 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const { language, setLanguage, languages, t } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -102,30 +102,7 @@ export const Login = () => {
 
         {/* Card Box */}
         <div className="bg-white/95 backdrop-blur-xl py-7 px-6 sm:px-10 shadow-2xl shadow-blue-950/50 rounded-3xl border border-white/40">
-          {/* Language Selector Bar */}
-          <div className="mb-5 pb-4 border-b border-slate-100">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                {t('login.language')}
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl">
-              {languages.map((lang) => (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => setLanguage(lang.code)}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    language === lang.code
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-white/80'
-                  }`}
-                >
-                  {lang.nativeLabel}
-                </button>
-              ))}
-            </div>
-          </div>
+
 
           {error && (
             <div className="mb-5">

@@ -9,18 +9,15 @@ const resolveKey = (obj, path) => {
 };
 
 export const LanguageProvider = ({ children }) => {
-  const [language, setLanguage] = useState(() => {
-    const saved = localStorage.getItem('loadopt_language');
-    return TRANSLATIONS[saved] ? saved : 'en';
-  });
+  const [language, setLanguage] = useState('en');
 
-  const currentLanguage = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const currentLanguage = LANGUAGES[0];
 
   useEffect(() => {
-    localStorage.setItem('loadopt_language', language);
-    document.documentElement.lang = language;
-    document.documentElement.dir = currentLanguage.dir;
-  }, [language, currentLanguage.dir]);
+    localStorage.removeItem('loadopt_language');
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+  }, []);
 
   const t = useCallback(
     (key, params = {}) => {
